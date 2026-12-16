@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SELF-HEAL: a college project demonstrating self-healing web infrastructure with Puppet and Nagios.">
+  <title>SELF-HEAL | Self-Healing Web Infrastructure</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1222'/%3E%3Cpath d='M5 17h6l3-8 5 15 3-7h5' fill='none' stroke='%2322d3ee' stroke-width='2.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="#overview">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8"/><path d="M5 17h6l3-8 5 15 3-7h5"/></svg>
+        SELF-HEAL
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+      <nav id="nav" aria-label="Main">
+        <a href="#overview">Overview</a>
+        <a href="#infrastructure">Infrastructure</a>
+        <a href="#recovery">Recovery Process</a>
+        <a href="#about">About Project</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section id="overview" class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Self-Healing Web Infrastructure</h1>
+          <p class="lead">Automated monitoring, configuration management and intelligent service recovery.</p>
+          <div class="actions">
+            <a class="btn primary" href="#recovery">See how recovery works</a>
+            <a class="btn" href="#architecture">View architecture</a>
+          </div>
+          <p class="note">Static demonstration site. It shows the design of the system and does not display live data.</p>
+        </div>
+
+        <figure class="topology">
+          <svg viewBox="0 0 480 420" role="img" aria-labelledby="topo-title">
+            <title id="topo-title">Puppet Master configures the web server, Nagios monitors it, and a recovery script restarts Apache.</title>
+            <g class="links">
+              <path class="flow" d="M240 92 V168"/>
+              <path class="flow" d="M112 318 C112 258 140 228 172 222"/>
+              <path class="flow warn" d="M176 350 H304"/>
+              <path class="flow" d="M368 318 C368 258 340 228 308 222"/>
+            </g>
+            <g class="node" transform="translate(160 28)">
+              <rect width="160" height="64" rx="12"/>
+              <text x="80" y="28">Puppet Master</text>
+              <text class="sub" x="80" y="48">Configuration</text>
+            </g>
+            <g class="node core" transform="translate(172 168)">
+              <rect width="136" height="108" rx="14"/>
+              <text x="68" y="30">Web Server</text>
+              <text class="sub" x="68" y="50">Puppet Agent</text>
+              <rect class="chip" x="22" y="66" width="92" height="28" rx="7"/>
+              <text class="sub chip-text" x="68" y="85">Apache</text>
+            </g>
+            <g class="node" transform="translate(48 318)">
+              <rect width="128" height="64" rx="12"/>
+              <text x="64" y="28">Nagios</text>
+              <text class="sub" x="64" y="48">Monitoring</text>
+            </g>
+            <g class="node recover" transform="translate(304 318)">
+              <rect width="128" height="64" rx="12"/>
+              <text x="64" y="28">Recovery</text>
+              <text class="sub" x="64" y="48">Restart script</text>
+            </g>
+            <g class="edge-labels">
+              <text x="250" y="134" text-anchor="start">applies config</text>
+              <text x="104" y="254" text-anchor="end">checks</text>
+              <text x="376" y="254" text-anchor="start">restores</text>
+              <text x="240" y="372">triggers</text>
+            </g>
+          </svg>
+          <figcaption>Conceptual view of the system</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="infrastructure">
+      <div class="wrap">
+        <header class="section-head">
+          <h2>Infrastructure overview</h2>
+          <p>Five components, each with one clear job.</p>
+        </header>
+
+        <div class="cards">
+          <article class="card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+            <h3>Puppet Master</h3>
+            <p class="role">Configuration management</p>
+            <p>Stores the manifests that describe how the web server should look, and serves compiled catalogs to agents.</p>
+            <ul><li>Central source of truth</li><li>Manifests and modules</li></ul>
+          </article>
+          <article class="card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h0M7 16.5h0"/></svg>
+            <h3>Puppet Agent</h3>
+            <p class="role">Managed web server</p>
+            <p>Runs on the Ubuntu EC2 instance, fetches its catalog and corrects any drift from the desired state.</p>
+            <ul><li>Ubuntu on AWS EC2</li><li>Periodic agent runs</li></ul>
+          </article>
+          <article class="card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+            <h3>Apache HTTP Server</h3>
+            <p class="role">Web hosting</p>
+            <p>Serves this website from <code>/var/www/html/</code>. It is the service being protected.</p>
+            <ul><li>Listens on HTTP port 80</li><li>Managed as a system service</li></ul>
+          </article>
+          <article class="card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg>
+            <h3>Nagios</h3>
+            <p class="role">Infrastructure monitoring</p>
+            <p>Checks the web service on a schedule, decides when it has failed and calls an event handler.</p>
+            <ul><li>HTTP service check</li><li>Event handlers</li></ul>
+          </article>
+          <article class="card accent">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></svg>
+            <h3>Automated Recovery</h3>
+            <p class="role">Failure restoration</p>
+            <p>A script on the server side of the system that restarts Apache when Nagios reports it is down.</p>
+            <ul><li>Triggered by Nagios</li><li>No manual login needed</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="recovery" class="band">
+      <div class="wrap">
+        <header class="section-head">
+          <h2>How self-healing works</h2>
+          <p>A closed loop: detect the failure, repair it, then confirm the repair.</p>
+        </header>
+
+        <div class="recovery-grid">
+          <ol class="steps">
+            <li data-state="ok" data-caption="Nagios checks Apache and receives a response.">
+              <h3>Nagios monitors Apache</h3>
+              <p>Nagios runs a scheduled HTTP check against the web server.</p>
+            </li>
+            <li data-state="down" data-caption="Apache stops and can no longer answer requests.">
+              <h3>Apache service failure occurs</h3>
+              <p>The service crashes or is stopped, so visitors can no longer load the site.</p>
+            </li>
+            <li data-state="detect" data-caption="The check fails and Nagios marks the service CRITICAL.">
+              <h3>Nagios detects the failure</h3>
+              <p>The next check fails and the service state changes to CRITICAL.</p>
+            </li>
+            <li data-state="script" data-caption="The event handler starts the recovery script.">
+              <h3>Recovery script executes</h3>
+              <p>A Nagios event handler runs the script, on a remote host through SSH or NRPE.</p>
+            </li>
+            <li data-state="restart" data-caption="The script restarts the Apache service.">
+              <h3>Apache is restarted</h3>
+              <p>The script runs <code>systemctl restart apache2</code> with limited sudo rights.</p>
+            </li>
+            <li data-state="ok" data-caption="The check passes again and the loop returns to monitoring.">
+              <h3>Nagios verifies service recovery</h3>
+              <p>A follow-up check succeeds and the service returns to OK.</p>
+            </li>
+          </ol>
+
+          <aside class="stage" data-state="ok" aria-label="Illustrated walkthrough">
+            <h3>Walkthrough</h3>
+            <div class="stage-node">Nagios</div>
+            <div class="stage-link"><span></span></div>
+            <div class="stage-node server">Apache<small class="stage-status">Running</small></div>
+            <p class="stage-caption" aria-live="polite">Press Play to step through one recovery cycle.</p>
+            <div class="stage-controls">
+              <button type="button" class="btn" data-action="prev">Back</button>
+              <button type="button" class="btn primary" data-action="play">Play</button>
+              <button type="button" class="btn" data-action="next">Next</button>
+            </div>
+            <p class="note">An animation for explanation only. No service is checked or restarted.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="wrap">
+        <header class="section-head">
+          <h2>Project architecture</h2>
+          <p>Configuration, monitoring and recovery meet at the web server.</p>
+        </header>
+
+        <div class="arch">
+          <div class="lane">
+            <h3>Configure</h3>
+            <div class="chain">
+              <div class="box">Puppet Master<small>Holds manifests</small></div>
+              <div class="arrow"><span>sends catalog</span></div>
+              <div class="box">Puppet Agent<small>Applies state</small></div>
+              <div class="arrow"><span>manages</span></div>
+              <div class="box target">Apache Web Server<small>Hosts the site</small></div>
+            </div>
+          </div>
+          <div class="lane">
+            <h3>Monitor</h3>
+            <div class="chain short">
+              <div class="box">Nagios<small>Monitoring server</small></div>
+              <div class="arrow"><span>monitors over HTTP</span></div>
+              <div class="box target">Apache Web Server<small>Same server as above</small></div>
+            </div>
+          </div>
+          <div class="lane">
+            <h3>Recover</h3>
+            <div class="chain">
+              <div class="box">Nagios<small>Event handler</small></div>
+              <div class="arrow warn"><span>triggers</span></div>
+              <div class="box recover">Recovery Script<small>Restart command</small></div>
+              <div class="arrow warn"><span>restores</span></div>
+              <div class="box target">Apache Service<small>Back online</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layers">
+          <div>
+            <h3>First layer: Nagios</h3>
+            <p>Reacts when a check fails and restarts the service soon after detection.</p>
+          </div>
+          <div>
+            <h3>Second layer: Puppet</h3>
+            <p>If the manifest declares Apache as <code>ensure =&gt; running</code>, the next agent run starts it again and also repairs configuration drift.</p>
+          </div>
+        </div>
+
+        <figure class="code">
+          <figcaption>Example Puppet manifest for the managed web server</figcaption>
+<pre><code>node default {
+  package { 'apache2':
+    ensure => installed,
+  }
+
+  service { 'apache2':
+    ensure  => running,
+    enable  => true,
+    require => Package['apache2'],
+  }
+}</code></pre>
+        </figure>
+      </div>
+    </section>
+
+    <section id="about" class="band">
+      <div class="wrap about-grid">
+        <div>
+          <h2>About the project</h2>
+          <p>Self-Healing Web Infrastructure Using Puppet and Nagios is a college-level automation project. It shows how a web service can be configured consistently, watched continuously and restored without waiting for an administrator.</p>
+          <p>SELF-HEAL is a fictional company used to present the project.</p>
+        </div>
+        <dl class="outcomes">
+          <div><dt>Infrastructure monitoring</dt><dd>Nagios checks that the web service responds.</dd></div>
+          <div><dt>Configuration management</dt><dd>Puppet keeps the server in its declared state.</dd></div>
+          <div><dt>Automated failure detection</dt><dd>Failed checks are noticed without anyone watching.</dd></div>
+          <div><dt>Service recovery</dt><dd>A script restarts Apache after a failure.</dd></div>
+          <div><dt>Improved availability</dt><dd>Faster repair means less downtime.</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>SELF-HEAL. Self-Healing Web Infrastructure Using Puppet and Nagios.</p>
+      <p>Static demonstration for academic use and IN A HOPE THAT I WILL GET A GOOD GRADE.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
